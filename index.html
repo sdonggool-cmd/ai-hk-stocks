@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI行业港股筛选清单 | 2026-04-20</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #0f1117;
+            color: #e8eaed;
+            min-height: 100vh;
+            padding: 32px 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 32px;
+            background: linear-gradient(135deg, #1a1d27 0%, #111318 100%);
+            border-radius: 16px;
+            border: 1px solid #2a2d3a;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(99,102,241,0.08) 0%, transparent 50%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #818cf8, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+        .header .subtitle {
+            color: #9ca3af;
+            font-size: 14px;
+            position: relative;
+            z-index: 1;
+        }
+        .header .tags {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 16px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+        .header .tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .tag-red { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+        .tag-purple { background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }
+        .tag-blue { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+        .tag-orange { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.3); }
+        .tag-green { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+
+        /* Stats Row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: #1a1d27;
+            border: 1px solid #2a2d3a;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .stat-card:hover {
+            border-color: #6366f1;
+            transform: translateY(-2px);
+        }
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-card .label {
+            color: #9ca3af;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .chart-card {
+            background: #1a1d27;
+            border: 1px solid #2a2d3a;
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .chart-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #e8eaed;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chart-card h3 .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #6366f1;
+        }
+        .chart-wrapper {
+            position: relative;
+            height: 320px;
+        }
+
+        /* Table */
+        .table-section {
+            background: #1a1d27;
+            border: 1px solid #2a2d3a;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 32px;
+            overflow-x: auto;
+        }
+        .table-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .table-section h3 .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        thead {
+            background: #111318;
+            border-radius: 8px;
+        }
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #9ca3af;
+            white-space: nowrap;
+            border-bottom: 1px solid #2a2d3a;
+        }
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #1f2129;
+            white-space: nowrap;
+        }
+        tbody tr:hover {
+            background: rgba(99,102,241,0.08);
+        }
+        .gain { font-weight: 600; }
+        .gain.positive { color: #ef4444; }
+        .gain.unknown { color: #6b7280; }
+        .layer-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .layer-应用 { background: rgba(239,68,68,0.15); color: #f87171; }
+        .layer-模型 { background: rgba(168,85,247,0.15); color: #c084fc; }
+        .layer-云 { background: rgba(59,130,246,0.15); color: #60a5fa; }
+        .layer-芯片 { background: rgba(249,115,22,0.15); color: #fb923c; }
+        .layer-能源 { background: rgba(34,197,94,0.15); color: #4ade80; }
+
+        /* Portfolio */
+        .portfolio-section {
+            background: linear-gradient(135deg, #1a1d27 0%, #16181f 100%);
+            border: 1px solid #2a2d3a;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+        .portfolio-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .portfolio-section h3 .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #fbbf24;
+        }
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .portfolio-item {
+            background: #111318;
+            border: 1px solid #2a2d3a;
+            border-radius: 12px;
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        .portfolio-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+        .portfolio-item:nth-child(1)::before { background: #6366f1; }
+        .portfolio-item:nth-child(2)::before { background: #ec4899; }
+        .portfolio-item:nth-child(3)::before { background: #f59e0b; }
+        .portfolio-item:nth-child(4)::before { background: #22c55e; }
+        .portfolio-item:nth-child(5)::before { background: #3b82f6; }
+
+        .portfolio-item .code {
+            font-size: 12px;
+            color: #6b7280;
+        }
+        .portfolio-item .name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #e8eaed;
+            margin: 4px 0;
+        }
+        .portfolio-item .weight {
+            font-size: 28px;
+            font-weight: 700;
+            color: #6366f1;
+        }
+        .portfolio-item .desc {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        /* Risk Warning */
+        .risk-warning {
+            background: rgba(239,68,68,0.08);
+            border: 1px solid rgba(239,68,68,0.2);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .risk-warning h4 {
+            color: #f87171;
+            font-size: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .risk-warning ul {
+            list-style: none;
+            font-size: 13px;
+            color: #9ca3af;
+        }
+        .risk-warning li {
+            padding: 4px 0;
+            padding-left: 16px;
+            position: relative;
+        }
+        .risk-warning li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #f87171;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .charts-grid { grid-template-columns: 1fr; }
+            .stat-card .value { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Header -->
+        <div class="header">
+            <h1>🤖 AI行业港股筛选清单</h1>
+            <p class="subtitle">数据基准日：2024-06-01 → 2026-04-20 | 五层架构分类</p>
+            <div class="tags">
+                <span class="tag tag-red">应用层</span>
+                <span class="tag tag-purple">模型层</span>
+                <span class="tag tag-blue">云层</span>
+                <span class="tag tag-orange">芯片层</span>
+                <span class="tag tag-green">能源层</span>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="value">23</div>
+                <div class="label">股票总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">5</div>
+                <div class="label">分类层级</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">+760%</div>
+                <div class="label">最高涨幅（智谱）</div>
+            </div>
+            <div class="stat-card">
+                <div class="value">5</div>
+                <div class="label">推荐组合数量</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3><span class="dot"></span>📈 累计涨幅 Top 10</h3>
+                <div class="chart-wrapper">
+                    <canvas id="gainChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3><span class="dot"></span>🏷️ 各层级股票数量分布</h3>
+                <div class="chart-wrapper">
+                    <canvas id="layerChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-section">
+            <h3><span class="dot"></span>📋 全量清单</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>代码</th>
+                        <th>名称</th>
+                        <th>累计涨幅</th>
+                        <th>市值（亿港元）</th>
+                        <th>所属层级</th>
+                        <th>子分类</th>
+                    </tr>
+                </thead>
+                <tbody id="stockTable"></tbody>
+            </table>
+        </div>
+
+        <!-- Portfolio -->
+        <div class="portfolio-section">
+            <h3><span class="dot"></span>💼 最佳投资组合（5只）</h3>
+            <div class="portfolio-grid" id="portfolioGrid"></div>
+        </div>
+
+        <!-- Risk -->
+        <div class="risk-warning">
+            <h4>⚠️ 风险提示（必看）</h4>
+            <ul>
+                <li>涨幅为历史数据，不代表未来收益；AI板块波动极大，新股/高成长股风险更高</li>
+                <li>市值与涨幅基于2026-04-20收盘数据，实时行情会变动</li>
+                <li>智谱(+760%)、MINIMAX-W(+542%)、群核科技(+201%) 为"上市以来涨幅"，非2024-06-01起算</li>
+                <li>投资有风险，入市需谨慎；本内容不构成任何投资建议</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            数据整理自网络公开信息 | 仅供参考
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const stocks = [
+            { code: "00700.HK", name: "腾讯控股", gain: "+76%", gainVal: 76, mktcap: "~48,000", layer: "应用/云", sub: "AI应用+混元大模型" },
+            { code: "09988.HK", name: "阿里巴巴-SW", gain: "+89%", gainVal: 89, mktcap: "~21,000", layer: "应用/云", sub: "悟空AI+电商智能体" },
+            { code: "00100.HK", name: "MINIMAX-W", gain: "+542%", gainVal: 542, mktcap: "~3,800", layer: "模型层", sub: "M系列大模型（上市以来）" },
+            { code: "00358.HK", name: "江西铜业股份", gain: "+156%", gainVal: 156, mktcap: "—", layer: "能源层", sub: "铜供应" },
+            { code: "00981.HK", name: "中芯国际", gain: "—", gainVal: 0, mktcap: "~2,200", layer: "芯片层", sub: "晶圆代工+AI芯片" },
+            { code: "01072.HK", name: "东方电气", gain: "+276%", gainVal: 276, mktcap: "—", layer: "能源层", sub: "智算中心变压器" },
+            { code: "01083.HK", name: "港华智慧能源", gain: "+97%", gainVal: 97, mktcap: "—", layer: "能源层", sub: "AI智能电网" },
+            { code: "02380.HK", name: "中国电力", gain: "+198%", gainVal: 198, mktcap: "—", layer: "能源层", sub: "AI智能电网" },
+            { code: "02513.HK", name: "智谱", gain: "+760%", gainVal: 760, mktcap: "~4,300", layer: "模型层", sub: "GLM大模型（上市以来）" },
+            { code: "02556.HK", name: "迈富时", gain: "+412%", gainVal: 412, mktcap: "~680", layer: "应用层", sub: "AI-Agentforce智能体" },
+            { code: "02706.HK", name: "海致科技", gain: "+287%", gainVal: 287, mktcap: "—", layer: "应用层", sub: "图模融合AI" },
+            { code: "02727.HK", name: "上海电气", gain: "+168%", gainVal: 168, mktcap: "—", layer: "能源层", sub: "智算中心变压器" },
+            { code: "03317.HK", name: "迅策科技", gain: "+638%", gainVal: 638, mktcap: "—", layer: "应用层", sub: "AI Token付费模式" },
+            { code: "03393.HK", name: "威胜控股", gain: "+211%", gainVal: 211, mktcap: "—", layer: "能源层", sub: "智算中心变压器" },
+            { code: "03896.HK", name: "金山云", gain: "+325%", gainVal: 325, mktcap: "~320", layer: "云层", sub: "AI算力云" },
+            { code: "06082.HK", name: "壁仞科技", gain: "+312%", gainVal: 312, mktcap: "~1,800", layer: "芯片层", sub: "通用GPU" },
+            { code: "06809.HK", name: "澜起科技", gain: "+245%", gainVal: 245, mktcap: "—", layer: "芯片层", sub: "内存接口芯片" },
+            { code: "09888.HK", name: "百度集团-SW", gain: "—", gainVal: 0, mktcap: "~3,200", layer: "模型层", sub: "文心大模型" },
+            { code: "09903.HK", name: "天数智芯", gain: "+385%", gainVal: 385, mktcap: "~1,500", layer: "芯片层", sub: "训练/推理GPU" },
+            { code: "02899.HK", name: "紫金矿业", gain: "+235%", gainVal: 235, mktcap: "—", layer: "能源层", sub: "铜供应" },
+            { code: "03993.HK", name: "洛阳钼业", gain: "+189%", gainVal: 189, mktcap: "—", layer: "能源层", sub: "铜供应" },
+            { code: "00002.HK", name: "中电控股", gain: "+122%", gainVal: 122, mktcap: "—", layer: "能源层", sub: "AI智能电网" },
+            { code: "00068.HK", name: "群核科技", gain: "+201%", gainVal: 201, mktcap: "—", layer: "模型层", sub: "3D/AI模型（上市以来）" },
+        ];
+
+        const portfolio = [
+            { code: "02513.HK", name: "智谱", weight: "30%", desc: "模型龙头，涨幅第一，商业化加速" },
+            { code: "02556.HK", name: "迈富时", weight: "20%", desc: "应用层龙头，AI智能体落地" },
+            { code: "09903.HK", name: "天数智芯", weight: "20%", desc: "芯片GPU龙头，算力刚需" },
+            { code: "02899.HK", name: "紫金矿业", weight: "15%", desc: "铜供应龙头，AI算力上游" },
+            { code: "01072.HK", name: "东方电气", weight: "15%", desc: "变压器龙头，智算中心供电刚需" },
+        ];
+
+        const layerMap = {
+            "应用层": "layer-应用",
+            "模型层": "layer-模型",
+            "云层": "layer-云",
+            "芯片层": "layer-芯片",
+            "能源层": "layer-能源",
+        };
+
+        // Render table
+        const tbody = document.getElementById('stockTable');
+        stocks.sort((a, b) => b.gainVal - a.gainVal).forEach(s => {
+            const layerClass = layerMap[s.layer.split('/')[0]] || 'layer-应用';
+            const gainClass = s.gainVal === 0 ? 'unknown' : 'positive';
+            tbody.innerHTML += `
+                <tr>
+                    <td><code>${s.code}</code></td>
+                    <td><strong>${s.name}</strong></td>
+                    <td class="gain ${gainClass}">${s.gain}</td>
+                    <td>${s.mktcap}</td>
+                    <td><span class="layer-tag ${layerClass}">${s.layer}</span></td>
+                    <td style="color:#9ca3af;font-size:12px">${s.sub}</td>
+                </tr>
+            `;
+        });
+
+        // Render portfolio
+        const portfolioGrid = document.getElementById('portfolioGrid');
+        portfolio.forEach(p => {
+            portfolioGrid.innerHTML += `
+                <div class="portfolio-item">
+                    <div class="code">${p.code}</div>
+                    <div class="name">${p.name}</div>
+                    <div class="weight">${p.weight}</div>
+                    <div class="desc">${p.desc}</div>
+                </div>
+            `;
+        });
+
+        // Chart 1: Top 10 Gain
+        const gainData = stocks.filter(s => s.gainVal > 0).sort((a,b) => b.gainVal - a.gainVal).slice(0, 10);
+        new Chart(document.getElementById('gainChart'), {
+            type: 'bar',
+            data: {
+                labels: gainData.map(s => s.name),
+                datasets: [{
+                    label: '累计涨幅 (%)',
+                    data: gainData.map(s => s.gainVal),
+                    backgroundColor: gainData.map(s => {
+                        if (s.gainVal >= 500) return 'rgba(239,68,68,0.8)';
+                        if (s.gainVal >= 300) return 'rgba(249,115,22,0.8)';
+                        if (s.gainVal >= 200) return 'rgba(234,179,8,0.8)';
+                        return 'rgba(99,102,241,0.8)';
+                    }),
+                    borderRadius: 6,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `涨幅: +${ctx.raw}%`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: '#9ca3af', callback: v => v + '%' }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: '#e8eaed', font: { size: 12 } }
+                    }
+                }
+            }
+        });
+
+        // Chart 2: Layer distribution
+        const layerCounts = {};
+        stocks.forEach(s => {
+            const mainLayer = s.layer.split('/')[0];
+            layerCounts[mainLayer] = (layerCounts[mainLayer] || 0) + 1;
+        });
+        const layerColors = {
+            '应用层': '#ef4444',
+            '模型层': '#a855f7',
+            '云层': '#3b82f6',
+            '芯片层': '#f97316',
+            '能源层': '#22c55e',
+        };
+        new Chart(document.getElementById('layerChart'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(layerCounts),
+                datasets: [{
+                    data: Object.values(layerCounts),
+                    backgroundColor: Object.keys(layerCounts).map(k => layerColors[k]),
+                    borderWidth: 0,
+                    hoverOffset: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: '#e8eaed',
+                            padding: 16,
+                            font: { size: 13 },
+                            usePointStyle: true,
+                            pointStyleWidth: 10,
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ` ${ctx.label}: ${ctx.raw} 只`
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
